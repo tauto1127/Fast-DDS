@@ -129,17 +129,13 @@ public:
     void update_builtin_locators() override;
 
     /**
-     * Refresh the destination locators of the builtin endpoints already matched with a known remote participant,
-     * after it has announced different metatraffic locators while keeping the same GUID.
+     * Refresh the non-secure SPDP writer's destination if already matched, and check whether Simple EDP has
+     * existing matches to refresh. Neither operation is performed when security is enabled.
      *
-     * Only the existing matches of the non-secure SPDP writer and of the Simple EDP endpoints are updated.
-     * They are updated in place, so the reliability state of the Simple EDP endpoints is kept, and no new matches
-     * are created.
-     * This refresh is skipped when the local participant has security enabled.
-     *
-     * @param pdata Proxy data of the remote participant, already holding the new metatraffic locators.
+     * @param pdata Remote participant data, already holding the new metatraffic locators.
+     * @return Whether Simple EDP has at least one existing match with the remote participant.
      */
-    void update_remote_builtin_locators(
+    bool update_remote_builtin_locators(
             const ParticipantProxyData& pdata);
 
 private:

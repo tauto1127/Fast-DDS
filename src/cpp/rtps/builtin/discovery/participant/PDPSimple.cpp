@@ -610,14 +610,14 @@ void PDPSimple::assignRemoteEndpoints(
     }
 }
 
-void PDPSimple::update_remote_builtin_locators(
+bool PDPSimple::update_remote_builtin_locators(
         const ParticipantProxyData& pdata)
 {
 #if HAVE_SECURITY
     if (nullptr != dynamic_cast<fastdds::rtps::SimplePDPEndpointsSecure*>(builtin_endpoints_.get()))
     {
         // Not handled when the local participant has security enabled
-        return;
+        return false;
     }
 #endif // HAVE_SECURITY
 
@@ -630,15 +630,9 @@ void PDPSimple::update_remote_builtin_locators(
         match_pdp_remote_endpoints(pdata, false, true);
     }
 
-    // Matching the remote builtin EDP endpoints again updates the locators of the existing proxies without
-    // resetting their reliability state. This is only done once they are matched, so that the first matching
-    // stays with PDPSimple::assignRemoteEndpoints, after the new participant has been notified (and maybe ignored).
-    // EDPStatic is not affected, as it already reassigns its remote endpoints on every update.
+    // Defer the first EDP matching until after the new participant notification.
     EDPSimple* edp = dynamic_cast<EDPSimple*>(mp_EDP);
-    if (nullptr != edp && is_matched_with_remote_edp_endpoints(*edp, pdata.guid.guidPrefix))
-    {
-        mp_EDP->assignRemoteEndpoints(pdata, false);
-    }
+    return nullptr != edp && is_matched_with_remote_edp_endpoints(*edp, pdata.guid.guidPrefix);
 }
 
 void PDPSimple::removeRemoteEndpoints(

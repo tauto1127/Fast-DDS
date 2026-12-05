@@ -244,20 +244,19 @@ void PDPListener::process_alive_data(
                 << "MTTLoc: " << old_data->metatraffic_locators
                 << " DefLoc:" << old_data->default_locators);
 
-        if (parent_pdp_->updateInfoMatchesEDP())
-        {
-            parent_pdp_->mp_EDP->assignRemoteEndpoints(*old_data, true);
-        }
-
+        bool refresh_simple_edp = false;
         if (metatraffic_changed)
         {
-            // The remote participant kept its GUID but changed its metatraffic locators (e.g. its IP address
-            // changed). Make the builtin endpoints already matched with it send to the new locators.
             PDPSimple* pdp_simple = dynamic_cast<PDPSimple*>(parent_pdp_);
             if (nullptr != pdp_simple)
             {
-                pdp_simple->update_remote_builtin_locators(*old_data);
+                refresh_simple_edp = pdp_simple->update_remote_builtin_locators(*old_data);
             }
+        }
+
+        if (parent_pdp_->updateInfoMatchesEDP() || refresh_simple_edp)
+        {
+            parent_pdp_->mp_EDP->assignRemoteEndpoints(*old_data, !refresh_simple_edp);
         }
 
         // Copy proxy to be passed forward before releasing PDP mutex
